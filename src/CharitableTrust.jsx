@@ -11973,14 +11973,16 @@ function Admin({ C, setC, setPage, auth, onLogout, onShowLogin }) {
   const isMasterAdmin = (email) => {
     if (!email) return false;
     const e = email.toLowerCase();
-    return ["admin@vidyagohiltrust.org", "pradeepparmar902@yahoo.com", "pradeepparmar902@gmail.com", "mmp_report_runner@gmail.com", "kirtigohil1402@gmail.com"].includes(e) || e.includes("pradeepparmar") || e.includes("vidyagohil");
+    return ["admin@vidyagohiltrust.org", "pradeepparmar902@yahoo.com", "pradeepparmar902@gmail.com", "mmp_report_runner@gmail.com"].includes(e) || e.includes("pradeepparmar") || e.includes("vidyagohil");
   };
   const master = auth?.email ? isMasterAdmin(auth.email) : false;
   const userRole = C.access?.roles?.find(r => r.email.toLowerCase() === auth?.email?.toLowerCase());
 
   let hasAccess = [];
   if (auth?.email) {
-    hasAccess = master ? ["content", "seo", "overview", "donations", "events", "registrations", "memberdashboard", "volunteers", "gallery", "team", "medialibrary", "achievements", "storagerouting", "settings", "chatbotaccess", "whatsappadmin", "access", "masterdata", "backup", "profile", "meritlist", "inviteletters", "certificates"] : [...(userRole?.permissions || []), "memberdashboard", "chatbotaccess", "whatsappadmin", "profile"];
+    hasAccess = master
+      ? ["content", "seo", "overview", "donations", "events", "registrations", "memberdashboard", "volunteers", "gallery", "team", "medialibrary", "achievements", "storagerouting", "settings", "chatbotaccess", "whatsappadmin", "access", "masterdata", "backup", "profile", "meritlist", "inviteletters", "certificates"]
+      : (userRole ? [...(userRole.permissions || []), "profile"] : []);
   }
 
   const visibleNav = ANAV.filter(item => hasAccess.includes(item.id));
@@ -12120,13 +12122,15 @@ function Admin({ C, setC, setPage, auth, onLogout, onShowLogin }) {
                   {C?.authSettings?.otpEnabled === true ? "🔐 SMS OTP: ON" : "🔓 SMS OTP: OFF (Direct Login)"}
                 </button>
               )}
-              <button 
-                onClick={() => setShowUserPickerModal(true)} 
-                style={{padding:"4px 12px",borderRadius:16,background:"linear-gradient(135deg, #10B981, #059669)",color:"white",border:"none",fontWeight:700,fontSize:".78rem",cursor:"pointer",display:"flex",alignItems:"center",gap:6,boxShadow:"0 2px 6px rgba(16,185,129,0.25)",transition:"all 0.2s"}}
-                title="Lookup and inspect any applicant or member dashboard without requiring OTP"
-              >
-                👥 Check Member Dashboard
-              </button>
+              {hasAccess.includes("memberdashboard") && (
+                <button 
+                  onClick={() => setShowUserPickerModal(true)} 
+                  style={{padding:"4px 12px",borderRadius:16,background:"linear-gradient(135deg, #10B981, #059669)",color:"white",border:"none",fontWeight:700,fontSize:".78rem",cursor:"pointer",display:"flex",alignItems:"center",gap:6,boxShadow:"0 2px 6px rgba(16,185,129,0.25)",transition:"all 0.2s"}}
+                  title="Lookup and inspect any applicant or member dashboard without requiring OTP"
+                >
+                  👥 Check Member Dashboard
+                </button>
+              )}
               <button 
                 onClick={() => setIsHelpOpen(!isHelpOpen)} 
                 style={{padding:"4px 12px",borderRadius:16,background:isHelpOpen?"var(--sf)":"var(--dt)",color:"white",border:"none",fontWeight:600,fontSize:".78rem",cursor:"pointer",display:"flex",alignItems:"center",gap:6,boxShadow:"0 2px 6px rgba(0,0,0,0.1)",transition:"all 0.2s"}}
