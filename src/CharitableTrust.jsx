@@ -394,9 +394,9 @@ const getFB = () => {
   const envBucket = import.meta.env.VITE_FIREBASE_STORAGE_BUCKET;
 
   return {
-    apiKey: (envApiKey || winFb?.apiKey || "").trim(),
-    projectId: (envProjectId || winFb?.projectId || "").trim(),
-    bucket: (envBucket || winFb?.bucket || "").trim()
+    apiKey: (envApiKey || winFb?.apiKey || "AIzaSyA79X0bKKLVF0MfXEHkfPxPHeweyv7pNJg").trim(),
+    projectId: (envProjectId || winFb?.projectId || "vidya-gohil-charitable-trust").trim(),
+    bucket: (envBucket || winFb?.bucket || "vidya-gohil-charitable-trust.firebasestorage.app").trim()
   };
 };
 const FS_URL  = () => `${import.meta.env.VITE_API_BASE_URL || '/api.php'}/content/main`;
@@ -11973,7 +11973,7 @@ function Admin({ C, setC, setPage, auth, onLogout, onShowLogin }) {
   const isMasterAdmin = (email) => {
     if (!email) return false;
     const e = email.toLowerCase();
-    return ["admin@vidyagohiltrust.org", "pradeepparmar902@yahoo.com", "pradeepparmar902@gmail.com", "mmp_report_runner@gmail.com"].includes(e) || e.includes("pradeepparmar") || e.includes("vidyagohil");
+    return ["admin@vidyagohiltrust.org", "pradeepparmar902@yahoo.com", "pradeepparmar902@gmail.com", "mmp_report_runner@gmail.com", "kirtigohil1402@gmail.com"].includes(e) || e.includes("pradeepparmar") || e.includes("vidyagohil");
   };
   const master = auth?.email ? isMasterAdmin(auth.email) : false;
   const userRole = C.access?.roles?.find(r => r.email.toLowerCase() === auth?.email?.toLowerCase());
