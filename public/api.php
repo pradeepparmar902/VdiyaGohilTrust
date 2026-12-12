@@ -17,6 +17,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 header("Content-Type: application/json");
 
+// Proxy Google Apps Script Web App requests to avoid browser CORS & inspect HTML error pages
+if (isset($_GET['action']) && $_GET['action'] === 'gdrive_proxy' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $rawInput = file_get_contents('php://input');
+    $reqData = json_decode($rawInput, true) ?: [];
+    $scriptUrl = trim($reqData['scriptUrl'] ?? '');
+    $payload = $reqData['payload'] ?? [];
+    if (!$scriptUrl) {
+        http_response_code(400);
+        echo json_encode(["success" => false, "error" => "Missing scriptUrl"]);
+        exit;
+    }
+    $ch = curl_init($scriptUrl);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+    curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: text/plain;charset=utf-8']);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    $respText = curl_exec($ch);
+    $curlErr = curl_error($ch);
+    $finalUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
+    curl_close($ch);
+    if ($respText === false) {
+        echo json_encode(["success" => false, "error" => "cURL error: " . $curlErr]);
+        exit;
+    }
+    $decoded = json_decode($respText, true);
+    if (is_array($decoded)) {
+        echo json_encode($decoded);
+        exit;
+    }
+    $friendly = "Google Script returned an HTML page instead of JSON.";
+    if (strpos($finalUrl, 'accounts.google.com') !== false || strpos($respText, 'accounts.google.com') !== false || strpos($respText, 'ServiceLogin') !== false) {
+        $friendly = "Access Denied by Google: In script.google.com, click Deploy -> Manage deployments -> Edit -> set 'Who has access' to 'Anyone' and click Deploy.";
+    } elseif (strpos($respText, 'Authorization is required') !== false || strpos($respText, 'permission') !== false || strpos($respText, 'DriveApp') !== false) {
+        $friendly = "Drive Permission Needed: In script.google.com editor, click 'Run' at the top toolbar once and click 'Review Permissions -> Advanced -> Allow', then Deploy -> Manage deployments -> Edit -> Version: 'New version' -> Deploy.";
+    }
+    echo json_encode(["success" => false, "error" => $friendly]);
+    exit;
+}
+
 // ==========================================
 // DATABASE CONFIGURATION (HOSTINGER MYSQL)
 // ==========================================
